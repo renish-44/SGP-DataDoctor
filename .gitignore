@@ -21,8 +21,19 @@ env/
 htmlcov/
 coverage.xml
 
-# Generated reports
+# Generated reports & runtime storage
 *.html
+!frontend/index.html
+backend/uploads/*
+backend/cleaned/*
+backend/reports/*
+!backend/uploads/.gitkeep
+!backend/cleaned/.gitkeep
+!backend/reports/.gitkeep
+
+# Frontend
+node_modules/
+frontend/dist/
 
 # IDEs
 .vscode/

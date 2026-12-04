@@ -2,7 +2,7 @@ import pandas as pd
 import polars as pl
 import pytest
 from unittest.mock import patch, MagicMock
-import datapilot as dp
+import datadoctor as dp
 
 def test_summary_engine_pandas():
     # Arrange
@@ -110,7 +110,7 @@ def test_dashboard(tmp_path):
     # Assert
     assert report_file.exists()
     content = report_file.read_text(encoding="utf-8")
-    assert "DataPilot" in content
+    assert "DataDoctor" in content
     assert "Total Rows" in content
     assert "Total Columns" in content
     # Enhanced dashboard checks
@@ -184,8 +184,8 @@ def test_heatmap_smoke(sample_df):
 
 def test_ai_insights_success():
     """Verify generate_insights returns the LLM response on success."""
-    from datapilot.ai.insights import generate_insights
-    with patch("datapilot.ai.insights.get_provider") as mock_factory:
+    from datadoctor.ai.insights import generate_insights
+    with patch("datadoctor.ai.insights.get_provider") as mock_factory:
         mock_provider = MagicMock()
         mock_provider.generate.return_value = "• Impute Age nulls.\n• Encode Sex feature."
         mock_factory.return_value = mock_provider
@@ -200,8 +200,8 @@ def test_ai_insights_success():
 
 def test_ai_insights_connection_error():
     """Verify graceful error message when Ollama is not running."""
-    from datapilot.ai.insights import generate_insights
-    with patch("datapilot.ai.insights.get_provider") as mock_factory:
+    from datadoctor.ai.insights import generate_insights
+    with patch("datadoctor.ai.insights.get_provider") as mock_factory:
         mock_provider = MagicMock()
         mock_provider.generate.side_effect = Exception("Connection refused")
         mock_factory.return_value = mock_provider
@@ -215,21 +215,21 @@ def test_ai_insights_connection_error():
 
 def test_ai_factory_invalid_provider():
     """Verify factory raises ValueError for unknown provider name."""
-    from datapilot.ai.factory import get_provider
+    from datadoctor.ai.factory import get_provider
     with pytest.raises(ValueError, match="Unknown AI provider"):
         get_provider(ai_provider="unknown_provider", api_key="test")
 
 
 def test_ai_factory_missing_api_key():
     """Verify factory raises ValueError when cloud provider is used without an API key."""
-    from datapilot.ai.factory import get_provider
+    from datadoctor.ai.factory import get_provider
     with pytest.raises(ValueError, match="requires an API key"):
         get_provider(ai_provider="openai", api_key=None)
 
 
 def test_ai_openai_provider_mock():
     """Verify OpenAI provider returns content when SDK is available."""
-    from datapilot.ai.providers.openai_provider import OpenAIProvider
+    from datadoctor.ai.providers.openai_provider import OpenAIProvider
     provider = OpenAIProvider(model="gpt-4o-mini", api_key="sk-test")
     # Patch at the generate() level — SDK is lazily imported inside the method
     with patch.object(provider, "generate", return_value="• Drop nulls. • Encode cats. • Scale features."):
@@ -244,7 +244,7 @@ def test_ai_openai_provider_mock():
 
 def test_ai_groq_provider_mock():
     """Verify Groq provider returns content when SDK is available."""
-    from datapilot.ai.providers.groq_provider import GroqProvider
+    from datadoctor.ai.providers.groq_provider import GroqProvider
     provider = GroqProvider(model="llama3-70b-8192", api_key="gsk_test")
     # Patch at the generate() level — SDK is lazily imported inside the method
     with patch.object(provider, "generate", return_value="• Impute Age. • Drop ID. • Encode Sex."):
@@ -259,7 +259,7 @@ def test_ai_groq_provider_mock():
 
 def test_ai_gemini_provider_missing_package():
     """Verify graceful error when google-generativeai is not installed."""
-    from datapilot.ai.providers.gemini_provider import GeminiProvider
+    from datadoctor.ai.providers.gemini_provider import GeminiProvider
     provider = GeminiProvider(model="gemini-1.5-flash", api_key="AIza_test")
     with patch.dict("sys.modules", {"google.generativeai": None}):
         result = provider.generate(
@@ -272,7 +272,7 @@ def test_ai_gemini_provider_missing_package():
 
 def test_ai_claude_provider_missing_package():
     """Verify graceful error when anthropic is not installed."""
-    from datapilot.ai.providers.claude_provider import ClaudeProvider
+    from datadoctor.ai.providers.claude_provider import ClaudeProvider
     provider = ClaudeProvider(model="claude-3-haiku-20240307", api_key="sk-ant-test")
     with patch.dict("sys.modules", {"anthropic": None}):
         result = provider.generate(
@@ -382,7 +382,7 @@ def test_benchmark_returns_results():
     assert isinstance(result, dict)
     assert len(result) > 0
     for op, metrics in result.items():
-        assert "datapilot_ms" in metrics
+        assert "datadoctor_ms" in metrics
         assert "pandas_ms" in metrics
         assert "speedup" in metrics
         assert metrics["speedup"] > 0
